@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проєкт: Тренування пам'яті 📱</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Fredoka', sans-serif; background: #f0e8ff;
+    background-image: radial-gradient(circle at 10% 10%, #ffd6f5 0%, transparent 30%), radial-gradient(circle at 90% 90%, #d6e0ff 0%, transparent 30%);
+    min-height: 100vh; padding: 20px; color: #2d1f4a;
+  }
+  .container { max-width: 1150px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 14px; }
+  .title-pill { background: #ffc0e8; color: #6a1f5a; font-weight: 700; font-size: clamp(22px,4vw,34px); padding: 10px 28px; border-radius: 14px; display: inline-block; box-shadow: 0 5px 0 #d490c0; }
+  .name-row {
+    background: white; padding: 14px 22px; border-radius: 18px; margin: 16px 0;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; box-shadow: 0 4px 0 #c8b8e8;
+  }
+  .name-row label { font-weight: 600; font-size: 17px; }
+  .name-row input { flex: 1; min-width: 200px; border: 3px solid #d8cef0; border-radius: 12px; padding: 9px 14px; font-size: 16px; font-family: inherit; background: #faf8ff; }
+  .name-row input:focus { outline: none; border-color: #a060d0; }
+
+  .instr-card {
+    background: #aac4f5; border-radius: 16px; padding: 16px 20px; margin-bottom: 18px; position: relative;
+  }
+  .instr-tag { background: #ff2d9b; color: white; font-weight: 700; padding: 5px 16px; border-radius: 8px; font-size: 14px; display: inline-block; margin-bottom: 10px; letter-spacing: 1px; }
+  .instr-steps { display: flex; flex-direction: column; gap: 8px; }
+  .instr-step { background: white; border-radius: 10px; padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: #3a2a5a; }
+  .instr-step .n { background: #ff2d9b; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+  .work-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; align-items: start; }
+
+  .phone-panel { background: white; border-radius: 20px; padding: 18px; box-shadow: 0 6px 0 #c8b8e8; }
+  .panel-title { font-weight: 700; text-align: center; margin-bottom: 12px; color: #6a1f5a; }
+  .canvas-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; justify-content: center; }
+  .color-btn { width: 28px; height: 28px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px rgba(0,0,0,0.2); cursor: pointer; }
+  .color-btn.active { box-shadow: 0 0 0 3px #6a1f5a; }
+  .tool-btn { background: #f0eafa; border: 2px solid #d8cef0; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; }
+  .phone-frame {
+    background: #1a1a2a; border-radius: 30px; padding: 12px; max-width: 280px; margin: 0 auto;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+  }
+  .phone-notch { width: 80px; height: 6px; background: #444; border-radius: 6px; margin: 4px auto 10px; }
+  canvas { width: 100%; background: white; border-radius: 16px; touch-action: none; display: block; cursor: crosshair; }
+
+  .fields-panel { display: flex; flex-direction: column; gap: 14px; }
+  .field-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 5px 0 #c8b8e8; border-left: 5px solid #ff2d9b; }
+  .field-card label { display: block; font-weight: 700; margin-bottom: 8px; color: #6a1f5a; font-size: 14.5px; }
+  .field-card textarea, .field-card input[type="text"] {
+    width: 100%; border: 2px solid #e0d8f0; border-radius: 10px; padding: 9px 12px; font-size: 14.5px;
+    font-family: inherit; background: #faf8ff; resize: vertical; line-height: 1.4; color: #2d1f4a;
+  }
+  .field-card textarea { min-height: 70px; }
+  .field-card textarea:focus, .field-card input:focus { outline: none; border-color: #a060d0; background: white; }
+  .rating { display: flex; gap: 6px; }
+  .star-rate { font-size: 30px; cursor: pointer; filter: grayscale(1); opacity: 0.4; transition: all 0.15s; user-select: none; }
+  .star-rate.active { filter: none; opacity: 1; transform: scale(1.1); }
+
+  .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  button.action-btn { font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 600; padding: 14px 24px; border: none; border-radius: 16px; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; color: white; }
+  .btn-save { background: #2d8a3e; box-shadow: 0 5px 0 #1c5a28; }
+  .btn-print { background: #4a6cf7; box-shadow: 0 5px 0 #2a47c0; }
+  .btn-clear { background: #8a3422; box-shadow: 0 5px 0 #5a2010; }
+  .action-btn:hover { transform: translateY(-2px); }
+  .action-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(120%); background: #1f3a23; color: white; padding: 14px 24px; border-radius: 14px; font-weight: 600; transition: transform 0.3s; z-index: 999; max-width:90%; text-align:center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 760px) { .work-grid { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: white; padding: 8mm; }
+    .actions, .canvas-tools { display: none; }
+    .phone-panel, .field-card, .instr-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-pill">📱 Проєкт: Тренування пам'яті</div>
+  </header>
+
+  <div class="name-row">
+    <label for="name">✏️ Робота (ім'я):</label>
+    <input type="text" id="name" placeholder="Напиши тут своє ім'я та клас">
+  </div>
+
+  <div class="instr-card">
+    <div class="instr-tag">ІНСТРУКЦІЯ</div>
+    <div class="instr-steps">
+      <div class="instr-step"><span class="n">1</span><span>Намалюй на екрані телефону програму, яка допомагає тренувати пам'ять / увагу.</span></div>
+      <div class="instr-step"><span class="n">2</span><span>У полях праворуч додай приклади ігор, які корисні для тренування (наприклад «запам'ятай 5 фруктів»).</span></div>
+      <div class="instr-step"><span class="n">3</span><span>Продумай і опиши — чим буде цікавий твій застосунок?</span></div>
+    </div>
+  </div>
+
+  <div class="work-grid">
+    <div class="phone-panel">
+      <div class="panel-title">🎨 Намалюй екран застосунку</div>
+      <div class="canvas-tools">
+        <div class="color-btn active" style="background:#000" data-color="#000000"></div>
+        <div class="color-btn" style="background:#e74c3c" data-color="#e74c3c"></div>
+        <div class="color-btn" style="background:#f39c12" data-color="#f39c12"></div>
+        <div class="color-btn" style="background:#2ecc71" data-color="#2ecc71"></div>
+        <div class="color-btn" style="background:#3498db" data-color="#3498db"></div>
+        <div class="color-btn" style="background:#ff2d9b" data-color="#ff2d9b"></div>
+        <div class="color-btn" style="background:#9b59b6" data-color="#9b59b6"></div>
+        <div class="color-btn" style="background:#ffffff" data-color="#ffffff" title="Гумка"></div>
+        <button class="tool-btn" onclick="clearCanvas()">🗑️ Стерти</button>
+      </div>
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="fields-panel">
+      <div class="field-card">
+        <label>🏷️ Назва мого застосунку:</label>
+        <input type="text" id="appName" placeholder="Наприклад: MemoBoost, РозумниК...">
+      </div>
+      <div class="field-card">
+        <label>🎮 Приклади ігор для тренування пам'яті / уваги:</label>
+        <textarea id="games" placeholder="Наприклад: запам'ятай 5 фруктів, знайди пару, повтори послідовність кольорів..."></textarea>
+      </div>
+      <div class="field-card">
+        <label>✨ Чим мій застосунок буде цікавий?</label>
+        <textarea id="cool" placeholder="Що в ньому особливого? Нагороди, рівні, персонажі, змагання з друзями?"></textarea>
+      </div>
+      <div class="field-card">
+        <label>💪 Я гадаю, що впораюсь із проєктом (постав бал 1–5):</label>
+        <div class="rating" id="rating">
+          <span class="star-rate" data-v="1">⭐</span>
+          <span class="star-rate" data-v="2">⭐</span>
+          <span class="star-rate" data-v="3">⭐</span>
+          <span class="star-rate" data-v="4">⭐</span>
+          <span class="star-rate" data-v="5">⭐</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn btn-save" onclick="downloadWork()">💾 Завантажити мою роботу</button>
+    <button class="action-btn btn-print" onclick="window.print()">🖨️ Друкувати / Зберегти PDF</button>
+    <button class="action-btn btn-clear" onclick="clearAll()">🗑️ Очистити все</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'proekt_pamyat_v1';
+  const textFields = ['name','appName','games','cool'];
+  let rating = 0;
+
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false, lastX = 0, lastY = 0, currentColor = '#000000';
+  function resizeCanvas() {
+    const ratio = window.devicePixelRatio || 1;
+    const w = canvas.parentElement.clientWidth - 24;
+    const h = w * 1.7;
+    const data = canvas.width ? canvas.toDataURL() : null;
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas.width = w*ratio; canvas.height = h*ratio;
+    ctx.scale(ratio,ratio); ctx.lineCap='round'; ctx.lineJoin='round';
+    if(data && data!=='data:,'){ const img=new Image(); img.onload=()=>ctx.drawImage(img,0,0,w,h); img.src=data; }
+  }
+  function getPos(e){ const r=canvas.getBoundingClientRect(); return { x:(e.touches?e.touches[0].clientX:e.clientX)-r.left, y:(e.touches?e.touches[0].clientY:e.clientY)-r.top }; }
+  function start(e){ e.preventDefault(); drawing=true; const p=getPos(e); lastX=p.x; lastY=p.y; }
+  function move(e){ if(!drawing) return; e.preventDefault(); const p=getPos(e); ctx.strokeStyle=currentColor; ctx.lineWidth=currentColor==='#ffffff'?16:3; ctx.beginPath(); ctx.moveTo(lastX,lastY); ctx.lineTo(p.x,p.y); ctx.stroke(); lastX=p.x; lastY=p.y; }
+  function end(){ if(drawing){ drawing=false; saveCanvas(); } }
+  canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); canvas.addEventListener('mouseup',end); canvas.addEventListener('mouseleave',end);
+  canvas.addEventListener('touchstart',start); canvas.addEventListener('touchmove',move); canvas.addEventListener('touchend',end);
+  document.querySelectorAll('.color-btn').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.color-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); currentColor=b.dataset.color; });
+  function clearCanvas(){ if(!confirm('Стерти малюнок?')) return; ctx.clearRect(0,0,canvas.width,canvas.height); saveCanvas(); }
+
+  document.querySelectorAll('.star-rate').forEach(s=>s.onclick=()=>{ rating=parseInt(s.dataset.v); renderRating(); save(); });
+  function renderRating(){ document.querySelectorAll('.star-rate').forEach(s=>s.classList.toggle('active', parseInt(s.dataset.v)<=rating)); }
+
+  function saveCanvas(){ try{ const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); d.canvas=canvas.toDataURL(); localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch(e){} }
+  function save(){ try{ const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); textFields.forEach(id=>d[id]=document.getElementById(id).value); d.rating=rating; localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch(e){} }
+  function load(){
+    try{ const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+      textFields.forEach(id=>{ if(d[id]) document.getElementById(id).value=d[id]; });
+      rating=d.rating||0; renderRating();
+      setTimeout(()=>{ if(d.canvas){ const img=new Image(); img.onload=()=>ctx.drawImage(img,0,0,canvas.width/(window.devicePixelRatio||1),canvas.height/(window.devicePixelRatio||1)); img.src=d.canvas; } },100);
+    }catch(e){}
+  }
+  function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+  function downloadWork(){
+    const get=id=>document.getElementById(id).value.trim()||'(порожньо)';
+    const name=document.getElementById('name').value.trim()||'Без імені';
+    const date=new Date().toLocaleDateString('uk-UA');
+    const safeName=name.replace(/[^а-яА-Яa-zA-Z0-9_\-\s]/g,'').replace(/\s+/g,'_')||'робота';
+    const text=`ПРОЄКТ: ЗАСТОСУНОК ДЛЯ ТРЕНУВАННЯ ПАМ'ЯТІ\n========================================\nРобота: ${name}\nДата: ${date}\n\n🏷️ Назва застосунку: ${get('appName')}\n\n🎮 Приклади ігор:\n${get('games')}\n\n✨ Чим цікавий застосунок:\n${get('cool')}\n\n💪 Впевненість у проєкті: ${rating?rating+'/5':'(не поставлено)'}\n\n🎨 Малюнок екрану збережено окремим файлом: Застосунок_екран_${safeName}.png\n`;
+    const blob=new Blob([text],{type:'text/plain;charset=utf-8'}); const url=URL.createObjectURL(blob); const link=document.createElement('a');
+    link.href=url; link.download=`Проєкт_памʼять_${safeName}.txt`; link.click(); URL.revokeObjectURL(url);
+    canvas.toBlob(b=>{ if(!b) return; const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=`Застосунок_екран_${safeName}.png`; a.click(); URL.revokeObjectURL(u); });
+    showToast('✅ Завантажено текст і малюнок!');
+  }
+  function clearAll(){ if(!confirm('Очистити ВСЕ — поля, малюнок, оцінку?')) return; textFields.forEach(id=>document.getElementById(id).value=''); rating=0; renderRating(); ctx.clearRect(0,0,canvas.width,canvas.height); localStorage.removeItem(STORAGE_KEY); showToast('Все очищено'); }
+  textFields.forEach(id=>document.getElementById(id).addEventListener('input',save));
+  resizeCanvas();
+  window.addEventListener('resize',()=>{ clearTimeout(window._rt); window._rt=setTimeout(resizeCanvas,200); });
+  load();
+</script>
+</body>
+</html>
